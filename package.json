@@ -1,0 +1,56 @@
+{
+  "name": "file-index",
+  "productName": "FileIndex",
+  "version": "0.4.0",
+  "description": "Catálogo local de arquivos para desktop",
+  "author": "FileIndex",
+  "private": true,
+  "main": "dist/desktop/main.cjs",
+  "engines": { "node": "^22.12.0 || ^24.0.0" },
+  "scripts": {
+    "postinstall": "electron-builder install-app-deps",
+    "typecheck": "tsc --noEmit",
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "build": "npm run typecheck && vite build && npm run build:desktop",
+    "dev": "npm run build && electron .",
+    "start": "electron .",
+    "test": "npm run build:desktop && cross-env ELECTRON_RUN_AS_NODE=1 electron --test dist/tests/indexing.test.cjs dist/tests/duplicates.test.cjs",
+    "test:packaged": "electron tests/packaged-smoke.cjs",
+    "pack:win": "npm run build && electron-builder --win --x64 --dir --publish never",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cross-env": "^10.1.0",
+    "electron": "45.6.1",
+    "electron-builder": "^26.15.0",
+    "esbuild": "^0.27.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0",
+    "tailwind-merge": "^3.5.0",
+    "typescript": "~5.9.3",
+    "vite": "7.3.8"
+  },
+  "build": {
+    "appId": "local.fileindex.desktop",
+    "directories": { "output": "release" },
+    "files": ["dist/desktop/**", "dist/renderer/**"],
+    "extraResources": [{ "from": "node_modules/@fontsource-variable/inter/LICENSE", "to": "licenses/Inter-OFL.txt" }],
+    "asarUnpack": ["**/*.node"],
+    "win": { "target": "nsis", "signAndEditExecutable": false },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "installerLanguages": ["pt_BR"], "language": "1046" }
+  }
+}
